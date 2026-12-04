@@ -1,5 +1,5 @@
 ---
 section: players
 ---
-- Shen'dralas: after Strange Pylons, the guide sends you to the eastern pylon
-  before the temple again (thanks Bauhaus and 大地瓜).
+- Shen'dralas: Strange Pylons points to each pylon in order and waits for quest
+  credit before moving on (thanks Bauhaus and 大地瓜).

@@ -102,15 +102,15 @@ step The western pylon
   tip East through the valley to the strange crystal on its pedestal: clicking it starts Strange Pylons. The Decrepit Pylon Protectors (levels 42-43) around it are the mana elementals that guard it. Corpsefeeders (level 45, elite) roam the valley east of here.
   tip Careful: click the crystal from the road on its west side and move on: the Protectors stand two and three together east and north-east of it, where Corpsefeeders and the Magram Necrokhans (elites, 45) walk too.
   accept 92914 object 577959
+  interact 577959 quest 92914.1 @43.61,34.29 "Find the western pylon"
 
 step Bristleback Retreat: the eastern pylon
-  keep phasing riding up to the eastern pylon ticks Strange Pylons' Eastern pylon found (#5279)
   tip East along the valley road to the quilboar of Bristleback Retreat: the second pylon stands at the eastern end of their camp. A Corpsefeeder (level 45, elite) walks this road: let it pass. The Bristlebacks (levels 42-43) attack on sight; Kog'thug the Brave (level 43, elite) and his bodyguards hold the south side of the camp.
-  goto 73.2,23.2 "the eastern pylon" r 15
+  interact 577960 quest 92914.2 @73.01,23.64 "Find the eastern pylon"
 
 step The temple of Shen'dralas: the third pylon
   tip South to the Shen'dralar temple at the zone's heart, keeping west of Kog'thug's bodyguards: the third pylon stands inside. The temple's guards are neutral: leave them be.
-  complete 92914 @47.6,76.7
+  complete 92914 @47.6,76.66 "Find the temple pylon"
 
 step Evenshade's Overlook
   tip North-west from the temple to Mordent Evenshade's camp on the overlook, beside the spirit healer: the Tattered Journal is his, and he wants to hear about the pylons.

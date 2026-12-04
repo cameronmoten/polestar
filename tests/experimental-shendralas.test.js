@@ -83,7 +83,7 @@ test("Shen'dralas: each pylon repair is a use of the Pile of Pylon Parts at that
 // Strange Pylons' second quest log line, Eastern pylon found, ticks as the player rides up to the eastern pylon
 // (forever-db/corrections/quests.json). Its step of places only became a hidden via in 0.4.4 (#4467), and the
 // arrow dropped it once the player stood nearer the temple, so the guide went from the western pylon straight to
-// the temple (#5279, #5164): it stays a step, and the guide passes it at the pylon.
+// the temple (#5279, #5164): it stays a step, and it advances when the quest log records eastern credit.
 // CI's public data predates Shen'dralas' quests: the guide compiles there only with the release data.
 const pylons = !skip && Boolean(JSON.parse(fs.readFileSync(path.join(DATA, 'quests.json'), 'utf8'))[92914]);
 test("Shen'dralas: after Strange Pylons, the eastern pylon before the temple (#5279, #5164)", { skip: skip || (!pylons && "release data only: no Shen'dralas quests in this data") }, () => {
@@ -92,22 +92,35 @@ test("Shen'dralas: after Strange Pylons, the eastern pylon before the temple (#5
 		// Compiled alone, its `next` guides are not in the pack.
 		assert.deepEqual(pack.diag.errors.filter((e) => !e.message.startsWith('`next`')), []);
 		const guide = pack.guides[0];
-		const east = guide.steps.findIndex((s) => s.goals.some((g) => g.t === 'goto' && g.x === 73.2 && g.y === 23.2));
+		const east = guide.steps.findIndex((s) => s.goals.some((g) => g.quest === 92914 && g.oi === 2));
 		assert.ok(east >= 0, 'the eastern pylon step is in the guide');
+		assert.ok(guide.steps[east - 1].goals.some((g) => g.quest === 92914 && g.oi === 1), 'the western pylon comes first');
 		assert.ok(guide.steps[east + 1].goals.some(is('complete', 92914)), 'the temple step comes right after it');
-		const [atWest, atEast] = playGuide(pack, guide, { race: 'Human', faction: 'Alliance', cls: 'ROGUE',
+		const [awaitingWest, atWest, awaitingEast, atEast, atTemple] = playGuide(pack, guide, { race: 'Human', faction: 'Alliance', cls: 'ROGUE',
 			before: 'w.level = 44; w.moveTo(2652, 43.61, 34.29)',
 			script: `local E, w = Polestar.Engine, stub.world
+				local function waypoint()
+					local wp = E.GetWaypoint()
+					emit({ step = E.GetStepIndex(), x = wp and wp.x, y = wp and wp.y })
+				end
 				local n = 0
 				while E.GetStepIndex() < ${east} and n < 50 do E.Skip(); stub.advance(0.3); n = n + 1 end
-				w.accept(92914, { { type = "event", fulfilled = 1 }, { type = "event" }, { type = "event" } }, "Strange Pylons")
+				w.accept(92914, { { type = "event" }, { type = "event" }, { type = "event" } }, "Strange Pylons")
 				stub.advance(1)
-				local wp = E.GetWaypoint()
-				emit({ step = E.GetStepIndex(), x = wp and wp.x, y = wp and wp.y })
-				w.moveTo(2652, 73.01, 23.64); w.progress(92914, 2, 1); stub.advance(1)
+				waypoint()
+				w.progress(92914, 1, 1); stub.advance(1)
+				waypoint()
+				w.moveTo(2652, 73.01, 23.64); stub.advance(1)
+				waypoint()
+				w.progress(92914, 2, 1); stub.advance(1)
+				waypoint()
+				w.moveTo(2652, 47.6, 76.66); w.progress(92914, 3, 1); stub.advance(1)
 				emit({ step = E.GetStepIndex() })`,
 		});
-		assert.deepEqual(atWest, { step: east + 1, x: 73.2, y: 23.2 }, 'the arrow leads to the eastern pylon');
-		assert.deepEqual(atEast, { step: east + 2 }, 'on to the temple once the pylon is found');
+		assert.deepEqual(awaitingWest, { step: east, x: 43.61, y: 34.29 }, 'the arrow waits for western credit');
+		assert.deepEqual(atWest, { step: east + 1, x: 73.01, y: 23.64 }, 'the arrow leads to the eastern pylon');
+		assert.deepEqual(awaitingEast, atWest, 'arriving without eastern credit keeps the eastern pylon active');
+		assert.deepEqual(atEast, { step: east + 2, x: 47.6, y: 76.66 }, 'on to the temple once the eastern pylon is found');
+		assert.deepEqual(atTemple, { step: east + 3 }, 'hand in only after the temple pylon is found');
 	} finally { pack.dispose(); }
 });
